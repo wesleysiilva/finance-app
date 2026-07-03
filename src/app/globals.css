@@ -1,26 +1,47 @@
 @import "tailwindcss";
 
+/* Warm dark theme (Claude-like). Single theme — tokens live on :root. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg:            #262624; /* main background — warm dark, never pure black */
+  --bg-elevated:   #1F1E1D; /* navbar / table headers */
+  --surface:       #30302E; /* cards & panels */
+  --surface-hover: #3A3937;
+  --border:        #413F3B; /* subtle low-contrast borders */
+  --border-strong: #4D4B47;
+  --text:          #F2F0EA; /* warm off-white, not pure white */
+  --text-muted:    #9B968C;
+  --text-faint:    #6E6A62;
+  --accent:        #D97757; /* Claude coral — active nav, links, focus */
+  --accent-hover:  #C96442;
+  --pos:           #7FB894; /* soft green */
+  --neg:           #D97066; /* soft red */
+  color-scheme: dark;
 }
 
+/* Map tokens to Tailwind v4 color utilities (bg-*, text-*, border-*, ring-*). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-canvas:        var(--bg);
+  --color-elevated:      var(--bg-elevated);
+  --color-surface:       var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-line:          var(--border);
+  --color-line-strong:   var(--border-strong);
+  --color-ink:           var(--text);
+  --color-muted:         var(--text-muted);
+  --color-faint:         var(--text-faint);
+  --color-accent:        var(--accent);
+  --color-accent-hover:  var(--accent-hover);
+  --color-pos:           var(--pos);
+  --color-neg:           var(--neg);
+  --font-sans:           var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }

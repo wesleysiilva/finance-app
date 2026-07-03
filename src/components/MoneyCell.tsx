@@ -61,7 +61,7 @@ export function MoneyCell({
           ref.current?.blur();
         }
       }}
-      className={`w-full bg-transparent px-2 py-1 text-sm tabular-nums outline-none focus:rounded focus:bg-blue-50 focus:ring-1 focus:ring-blue-400 disabled:cursor-not-allowed disabled:text-neutral-400 dark:focus:bg-blue-950 ${
+      className={`w-full bg-transparent px-2 py-1 text-sm tabular-nums outline-none focus:rounded focus:bg-accent/10 focus:ring-1 focus:ring-accent disabled:cursor-not-allowed disabled:text-faint  ${
         align === "right" ? "text-right" : "text-left"
       } ${className}`}
     />

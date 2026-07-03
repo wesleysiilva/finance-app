@@ -21,13 +21,13 @@ export function NavLinks() {
           <Link
             key={href}
             href={href}
-            className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition ${
+            className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
               active
-                ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-                : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                ? "bg-surface text-ink"
+                : "text-muted hover:bg-surface-hover hover:text-ink"
             }`}
           >
-            <Icon size={16} />
+            <Icon size={16} className={active ? "text-accent" : ""} />
             <span className="hidden sm:inline">{label}</span>
           </Link>
         );

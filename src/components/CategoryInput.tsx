@@ -32,7 +32,7 @@ export function CategoryInput({
         onChange={(e) => onChange(e.target.value)}
         onBlur={(e) => onCommit?.(e.target.value.trim())}
         placeholder={placeholder}
-        className={`rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-blue-400 dark:border-white/15 dark:bg-neutral-800 ${className}`}
+        className={`rounded-lg border border-line bg-surface px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-accent   ${className}`}
       />
       <datalist id={listId}>
         {options.map((o) => (

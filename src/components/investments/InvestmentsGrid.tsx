@@ -66,7 +66,7 @@ export function InvestmentsGrid({ data }: { data: InvestmentYear }) {
         <select
           value={data.year}
           onChange={(e) => router.push(`/investments?year=${e.target.value}`)}
-          className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm dark:border-white/15 dark:bg-neutral-900"
+          className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm  "
         >
           {yearOptions.map((y) => (
             <option key={y} value={y}>{y}</option>
@@ -74,11 +74,11 @@ export function InvestmentsGrid({ data }: { data: InvestmentYear }) {
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
+      <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="bg-neutral-50 text-neutral-500 dark:bg-neutral-900">
-              <th className="sticky left-0 z-10 bg-neutral-50 px-3 py-2 text-left font-medium dark:bg-neutral-900">
+            <tr className="bg-elevated text-muted ">
+              <th className="sticky left-0 z-10 bg-elevated px-3 py-2 text-left font-medium ">
                 Item
               </th>
               {MONTHS.map((m) => (
@@ -91,8 +91,8 @@ export function InvestmentsGrid({ data }: { data: InvestmentYear }) {
             <EditableRow label="Deposit" values={rows.deposit} total={rowTotal(rows.deposit)} onCommit={(m, v) => commit("deposit", m, v)} />
             <EditableRow label="Withdrawal" values={rows.withdrawal} total={rowTotal(rows.withdrawal)} onCommit={(m, v) => commit("withdrawal", m, v)} />
             <EditableRow label="Yield" values={rows.yield} total={rowTotal(rows.yield)} onCommit={(m, v) => commit("yield", m, v)} />
-            <tr className="border-t border-black/10 bg-neutral-50 font-semibold dark:border-white/10 dark:bg-neutral-900">
-              <td className="sticky left-0 z-10 bg-neutral-50 px-3 py-1.5 text-left dark:bg-neutral-900">
+            <tr className="border-t border-line bg-elevated font-semibold  ">
+              <td className="sticky left-0 z-10 bg-elevated px-3 py-1.5 text-left ">
                 Total invested
               </td>
               {totalInvested.map((v, m) => (
@@ -104,9 +104,9 @@ export function InvestmentsGrid({ data }: { data: InvestmentYear }) {
         </table>
       </div>
 
-      <div className="flex items-center gap-3 text-sm text-neutral-500">
+      <div className="flex items-center gap-3 text-sm text-muted">
         <span>Opening invested balance ({data.year}):</span>
-        <div className="w-32 rounded-lg border border-black/10 dark:border-white/15">
+        <div className="w-32 rounded-lg border border-line">
           <MoneyCell
             value={opening}
             onCommit={(v) => {
@@ -132,8 +132,8 @@ function EditableRow({
   onCommit: (month: number, value: number) => void;
 }) {
   return (
-    <tr className="border-t border-black/5 dark:border-white/5">
-      <td className="sticky left-0 z-10 bg-white px-3 py-1 text-left font-medium dark:bg-neutral-950">
+    <tr className="border-t border-line">
+      <td className="sticky left-0 z-10 bg-surface px-3 py-1 text-left font-medium ">
         {label}
       </td>
       {values.map((v, m) => (
@@ -141,7 +141,7 @@ function EditableRow({
           <MoneyCell value={v} onCommit={(nv) => onCommit(m, nv)} />
         </td>
       ))}
-      <td className="px-3 py-1 text-right font-medium tabular-nums text-neutral-700 dark:text-neutral-300">
+      <td className="px-3 py-1 text-right font-medium tabular-nums text-ink">
         {formatMoney(total)}
       </td>
     </tr>

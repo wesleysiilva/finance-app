@@ -173,19 +173,19 @@ export function ImportWizard({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <Link href="/card" className="rounded-md p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800">
+        <Link href="/card" className="rounded-md p-1.5 hover:bg-surface-hover">
           <ArrowLeft size={18} />
         </Link>
         <h1 className="text-xl font-semibold tracking-tight">Import bill (PDF)</h1>
       </div>
 
       {!rows && (
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-black/20 py-16 text-center hover:bg-neutral-50 dark:border-white/20 dark:hover:bg-neutral-900">
+        <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line py-16 text-center hover:bg-elevated  dark:hover:bg-accent">
           {busy ? <Loader2 className="animate-spin" /> : <Upload />}
           <span className="text-sm font-medium">
             {busy ? "Reading PDF…" : "Choose your Santander bill PDF"}
           </span>
-          <span className="max-w-sm text-xs text-neutral-500">
+          <span className="max-w-sm text-xs text-muted">
             The file is parsed in your browser and never uploaded — only the
             resulting transactions are saved.
           </span>
@@ -199,24 +199,24 @@ export function ImportWizard({
         </label>
       )}
 
-      {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600 dark:bg-red-950">{error}</p>}
+      {error && <p className="rounded-lg bg-neg/10 px-4 py-2 text-sm text-neg ">{error}</p>}
 
       {rows && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 p-4 dark:border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4 ">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-              <FileText size={16} className="text-neutral-400" />
+              <FileText size={16} className="text-faint" />
               <span>{rows.length} parsed · <b>{included.length}</b> selected</span>
-              <span className="text-neutral-500">Selected total: {formatMoney(includedSum)}</span>
+              <span className="text-muted">Selected total: {formatMoney(includedSum)}</span>
               {statementTotal != null && (
-                <span className="text-neutral-400">Bill balance: {formatMoney(statementTotal)}</span>
+                <span className="text-faint">Bill balance: {formatMoney(statementTotal)}</span>
               )}
               {statementTotal != null && Math.abs(statementTotal - includedSum) >= 0.01 && (
                 <>
-                  <span className="font-medium text-amber-600 dark:text-amber-400">
+                  <span className="font-medium text-accent">
                     Diff: {formatMoneySigned(statementTotal - includedSum)}
                   </span>
-                  <label className="flex items-center gap-1.5 text-neutral-600 dark:text-neutral-300">
+                  <label className="flex items-center gap-1.5 text-ink">
                     <input
                       type="checkbox"
                       checked={createAdjustment}
@@ -228,25 +228,25 @@ export function ImportWizard({
               )}
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-sm text-neutral-500">Statement month:</label>
-              <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="rounded-lg border border-black/10 bg-white px-2 py-1.5 text-sm dark:border-white/15 dark:bg-neutral-900">
+              <label className="text-sm text-muted">Statement month:</label>
+              <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="rounded-lg border border-line bg-surface px-2 py-1.5 text-sm  ">
                 {MONTHS_LONG.map((mm, i) => <option key={mm} value={i + 1}>{mm}</option>)}
               </select>
-              <input type="number" value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-20 rounded-lg border border-black/10 bg-white px-2 py-1.5 text-sm dark:border-white/15 dark:bg-neutral-900" />
+              <input type="number" value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-20 rounded-lg border border-line bg-surface px-2 py-1.5 text-sm  " />
               <button
                 onClick={() => setConfirming(true)}
                 disabled={isPending || included.length === 0}
-                className="rounded-lg bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-white dark:text-neutral-900"
+                className="rounded-lg bg-accent px-4 py-1.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60  "
               >
                 {isPending ? "Importing…" : `Import ${included.length}`}
               </button>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
+          <div className="overflow-x-auto rounded-xl border border-line">
             <table className="w-full border-collapse text-sm">
               <thead>
-                <tr className="bg-neutral-50 text-left text-neutral-500 dark:bg-neutral-900">
+                <tr className="bg-elevated text-left text-muted ">
                   <th className="w-8 px-2 py-2" />
                   <th className="px-2 py-2 font-medium">Card</th>
                   <th className="px-2 py-2 font-medium">Date</th>
@@ -259,21 +259,21 @@ export function ImportWizard({
               </thead>
               <tbody>
                 {rows.map((r, i) => (
-                  <tr key={i} className={`border-t border-black/5 transition-colors hover:bg-blue-50 dark:border-white/5 dark:hover:bg-blue-950/40 ${r.include ? "" : "opacity-40"}`}>
+                  <tr key={i} className={`border-t border-line transition-colors hover:bg-accent/10   ${r.include ? "" : "opacity-40"}`}>
                     <td className="px-2 py-1">
                       <input type="checkbox" checked={r.include} onChange={(e) => update(i, { include: e.target.checked })} />
                     </td>
-                    <td className="px-2 py-1 text-xs text-neutral-400">{r.last4 ? `…${r.last4}` : "—"}</td>
-                    <td className="px-2 py-1 text-neutral-500">{r.date ?? "—"}</td>
+                    <td className="px-2 py-1 text-xs text-faint">{r.last4 ? `…${r.last4}` : "—"}</td>
+                    <td className="px-2 py-1 text-muted">{r.date ?? "—"}</td>
                     <td className="px-2 py-1">{r.description}</td>
-                    <td className="px-2 py-1 tabular-nums text-neutral-500">
+                    <td className="px-2 py-1 tabular-nums text-muted">
                       {r.installmentTotal ? `${r.installmentCurrent}/${r.installmentTotal}` : "—"}
                     </td>
                     <td className="px-2 py-1">
                       <select
                         value={r.type}
                         onChange={(e) => update(i, { type: e.target.value as ParsedType })}
-                        className="rounded border border-black/10 bg-white px-1 py-0.5 text-xs dark:border-white/15 dark:bg-neutral-800"
+                        className="rounded border border-line bg-surface px-1 py-0.5 text-xs  "
                       >
                         {TYPES.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
                       </select>
@@ -302,20 +302,20 @@ export function ImportWizard({
           onClick={() => setConfirming(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-neutral-900"
+            className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl "
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-lg font-semibold">Confirm import</h2>
-            <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
+            <p className="mt-2 text-sm text-ink">
               Import <b>{included.length}</b> transaction{included.length === 1 ? "" : "s"} into{" "}
               <b>{MONTHS_LONG[month - 1]} {year}</b>?
             </p>
-            <p className="mt-1 text-xs text-neutral-500">
+            <p className="mt-1 text-xs text-muted">
               Installments will be rolled forward to their future months. Make sure the
               statement month above is correct.
             </p>
             {uncategorizedCount > 0 && (
-              <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+              <p className="mt-3 rounded-lg bg-accent/10 px-3 py-2 text-sm text-accent  ">
                 ⚠ <b>{uncategorizedCount}</b> selected transaction{uncategorizedCount === 1 ? " has" : "s have"} no
                 category. Import anyway?
               </p>
@@ -323,14 +323,14 @@ export function ImportWizard({
             <div className="mt-6 flex justify-end gap-2">
               <button
                 onClick={() => setConfirming(false)}
-                className="rounded-lg px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                className="rounded-lg px-4 py-2 text-sm text-ink hover:bg-surface-hover  "
               >
                 Cancel
               </button>
               <button
                 onClick={commit}
                 disabled={isPending}
-                className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-white dark:text-neutral-900"
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60  "
               >
                 Import into {MONTHS_LONG[month - 1]} {year}
               </button>

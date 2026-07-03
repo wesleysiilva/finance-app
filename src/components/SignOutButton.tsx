@@ -17,7 +17,7 @@ export function SignOutButton() {
   return (
     <button
       onClick={signOut}
-      className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+      className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-ink transition hover:bg-surface-hover hover:text-ink   "
     >
       <LogOut size={16} />
       Sign out

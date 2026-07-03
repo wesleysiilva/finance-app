@@ -7,5 +7,6 @@ export default async function InvestmentsPage(props: {
   const { year: yearParam } = await props.searchParams;
   const year = Number(yearParam) || new Date().getFullYear();
   const data = await getInvestmentYear(year);
-  return <InvestmentsGrid data={data} />;
+  // key={year} → remount so the grid's local state re-initializes per year.
+  return <InvestmentsGrid key={year} data={data} />;
 }

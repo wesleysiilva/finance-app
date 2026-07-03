@@ -173,7 +173,7 @@ export function CardMonth({ data }: { data: CardMonthData }) {
         <div className="flex items-center gap-3">
           {confirmClear ? (
             <div className="flex items-center gap-1.5 text-sm">
-              <span className="text-neutral-500">Delete:</span>
+              <span className="text-muted">Delete:</span>
               <button
                 onClick={() =>
                   startTransition(async () => {
@@ -183,7 +183,7 @@ export function CardMonth({ data }: { data: CardMonthData }) {
                   })
                 }
                 disabled={isPending}
-                className="rounded-lg bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-700 disabled:opacity-60"
+                className="rounded-lg bg-neg px-3 py-1.5 font-medium text-white hover:opacity-90 disabled:opacity-60"
               >
                 {MONTHS_LONG[data.month - 1]} {data.year} only
               </button>
@@ -196,13 +196,13 @@ export function CardMonth({ data }: { data: CardMonthData }) {
                   })
                 }
                 disabled={isPending}
-                className="rounded-lg bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-700 disabled:opacity-60"
+                className="rounded-lg bg-neg px-3 py-1.5 font-medium text-white hover:opacity-90 disabled:opacity-60"
               >
                 All history
               </button>
               <button
                 onClick={() => setConfirmClear(false)}
-                className="rounded-lg px-2 py-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                className="rounded-lg px-2 py-1.5 text-muted hover:bg-surface-hover"
               >
                 Cancel
               </button>
@@ -210,7 +210,7 @@ export function CardMonth({ data }: { data: CardMonthData }) {
           ) : (
             <button
               onClick={() => setConfirmClear(true)}
-              className="rounded-lg px-2 py-1.5 text-sm text-neutral-400 hover:text-red-600"
+              className="rounded-lg px-2 py-1.5 text-sm text-faint hover:text-neg"
               title="Delete card transactions"
             >
               Reset
@@ -218,18 +218,18 @@ export function CardMonth({ data }: { data: CardMonthData }) {
           )}
           <Link
             href="/card/import"
-            className="flex items-center gap-1.5 rounded-lg border border-black/10 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100 dark:border-white/15 dark:hover:bg-neutral-800"
+            className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm font-medium hover:bg-surface-hover  "
           >
             <Upload size={15} /> Import PDF
           </Link>
           <div className="flex items-center gap-1">
-            <button onClick={() => go(-1)} className="rounded-md p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800">
+            <button onClick={() => go(-1)} className="rounded-md p-1.5 hover:bg-surface-hover">
               <ChevronLeft size={18} />
             </button>
             <select
               value={data.month}
               onChange={(e) => router.push(`/card?year=${data.year}&month=${e.target.value}`)}
-              className="rounded-lg border border-black/10 bg-white px-2 py-1.5 text-sm dark:border-white/15 dark:bg-neutral-900"
+              className="rounded-lg border border-line bg-surface px-2 py-1.5 text-sm  "
             >
               {MONTHS_LONG.map((mm, i) => (
                 <option key={mm} value={i + 1}>{mm}</option>
@@ -238,13 +238,13 @@ export function CardMonth({ data }: { data: CardMonthData }) {
             <select
               value={data.year}
               onChange={(e) => router.push(`/card?year=${e.target.value}&month=${data.month}`)}
-              className="rounded-lg border border-black/10 bg-white px-2 py-1.5 text-sm dark:border-white/15 dark:bg-neutral-900"
+              className="rounded-lg border border-line bg-surface px-2 py-1.5 text-sm  "
             >
               {yearOptions.map((y) => (
                 <option key={y} value={y}>{y}</option>
               ))}
             </select>
-            <button onClick={() => go(1)} className="rounded-md p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800">
+            <button onClick={() => go(1)} className="rounded-md p-1.5 hover:bg-surface-hover">
               <ChevronRight size={18} />
             </button>
           </div>
@@ -252,7 +252,7 @@ export function CardMonth({ data }: { data: CardMonthData }) {
       </div>
 
       {hasProjected && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200">
+        <div className="rounded-lg border border-accent/30 bg-accent/10 px-4 py-2 text-sm text-accent   ">
           Future month — subscriptions (marked <em>projected</em>) are carried
           from your latest bill and update automatically when you import a new one.
         </div>
@@ -260,10 +260,10 @@ export function CardMonth({ data }: { data: CardMonthData }) {
 
       <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
         {/* Transactions */}
-        <div className="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
+        <div className="overflow-x-auto rounded-xl border border-line">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-neutral-50 text-left text-neutral-500 dark:bg-neutral-900">
+              <tr className="bg-elevated text-left text-muted ">
                 <Th label="Description" col="description" sort={sort} onSort={toggleSort} />
                 <Th label="Date" col="date" sort={sort} onSort={toggleSort} />
                 <Th label="Parcel" col="parcel" sort={sort} onSort={toggleSort} />
@@ -275,26 +275,26 @@ export function CardMonth({ data }: { data: CardMonthData }) {
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-10 text-center text-sm text-neutral-500">
+                  <td colSpan={6} className="px-3 py-10 text-center text-sm text-muted">
                     No transactions this month. Add one below.
                   </td>
                 </tr>
               )}
               {rows.map((t) => (
-                <tr key={t.id} className={`border-t border-black/5 dark:border-white/5 ${t.projected ? "text-neutral-400" : ""}`}>
+                <tr key={t.id} className={`border-t border-line ${t.projected ? "text-faint" : ""}`}>
                   <td className="px-3 py-1.5">
                     <div className="flex items-center gap-2 font-medium">
                       {t.description}
                       {t.projected && (
-                        <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-blue-700 dark:bg-blue-900 dark:text-blue-200">
+                        <span className="rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-accent  ">
                           projected
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-neutral-400">{TYPE_LABELS[t.type]}</div>
+                    <div className="text-xs text-faint">{TYPE_LABELS[t.type]}</div>
                   </td>
-                  <td className="px-2 py-1.5 text-neutral-500">{t.tx_date ?? "—"}</td>
-                  <td className="px-2 py-1.5 tabular-nums text-neutral-500">
+                  <td className="px-2 py-1.5 text-muted">{t.tx_date ?? "—"}</td>
+                  <td className="px-2 py-1.5 tabular-nums text-muted">
                     {t.installment_total ? `${t.installment_current}/${t.installment_total}` : "—"}
                   </td>
                   <td className="px-2 py-1.5">{t.category_name ?? "—"}</td>
@@ -302,12 +302,12 @@ export function CardMonth({ data }: { data: CardMonthData }) {
                   <td className="px-2 py-1.5">
                     {!t.projected && (
                       <div className="flex justify-end gap-1">
-                        <button onClick={() => startEdit(t)} className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800">
+                        <button onClick={() => startEdit(t)} className="rounded p-1 text-faint hover:bg-surface-hover hover:text-ink ">
                           <Pencil size={14} />
                         </button>
                         <button
                           onClick={() => startTransition(async () => { await deleteCardTransaction(t.id); router.refresh(); })}
-                          className="rounded p-1 text-neutral-300 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950"
+                          className="rounded p-1 text-faint hover:bg-surface-hover hover:text-neg "
                         >
                           <Trash2 size={14} />
                         </button>
@@ -318,7 +318,7 @@ export function CardMonth({ data }: { data: CardMonthData }) {
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t border-black/10 bg-neutral-50 font-semibold dark:border-white/10 dark:bg-neutral-900">
+              <tr className="border-t border-line bg-elevated font-semibold  ">
                 <td className="px-3 py-2" colSpan={4}>Month total</td>
                 <td className="px-2 py-2 text-right tabular-nums">{formatMoney(report.total)}</td>
                 <td />
@@ -362,38 +362,38 @@ export function CardMonth({ data }: { data: CardMonthData }) {
       {!showForm && (
         <button
           onClick={() => { setForm(emptyForm()); setShowForm(true); }}
-          className="flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"
+          className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover  "
         >
           <Plus size={16} /> Add transaction
         </button>
       )}
 
       {showForm && (
-        <div className="rounded-xl border border-black/10 p-4 dark:border-white/10">
+        <div className="rounded-xl border border-line p-4 ">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <label className="flex flex-col gap-1 text-xs text-neutral-500">
+            <label className="flex flex-col gap-1 text-xs text-muted">
               Description
               <input
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm dark:border-white/15 dark:bg-neutral-800"
+                className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm  "
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs text-neutral-500">
+            <label className="flex flex-col gap-1 text-xs text-muted">
               Date
               <input
                 type="date"
                 value={form.txDate}
                 onChange={(e) => setForm({ ...form, txDate: e.target.value })}
-                className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm dark:border-white/15 dark:bg-neutral-800"
+                className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm  "
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs text-neutral-500">
+            <label className="flex flex-col gap-1 text-xs text-muted">
               Type
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value as CardTxType })}
-                className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm dark:border-white/15 dark:bg-neutral-800"
+                className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm  "
               >
                 {Object.entries(TYPE_LABELS).map(([v, l]) => (
                   <option key={v} value={v}>{l}</option>
@@ -403,29 +403,29 @@ export function CardMonth({ data }: { data: CardMonthData }) {
 
             {form.type === "installment" && (
               <div className="flex items-end gap-2">
-                <label className="flex flex-col gap-1 text-xs text-neutral-500">
+                <label className="flex flex-col gap-1 text-xs text-muted">
                   Current
                   <input
                     type="number" min={1} max={99} maxLength={2}
                     value={form.installmentCurrent}
                     onChange={(e) => setForm({ ...form, installmentCurrent: e.target.value })}
-                    className="w-14 rounded-lg border border-black/10 bg-white px-2 py-1.5 text-center text-sm tabular-nums dark:border-white/15 dark:bg-neutral-800"
+                    className="w-14 rounded-lg border border-line bg-surface px-2 py-1.5 text-center text-sm tabular-nums  "
                   />
                 </label>
-                <span className="pb-2 text-neutral-400">/</span>
-                <label className="flex flex-col gap-1 text-xs text-neutral-500">
+                <span className="pb-2 text-faint">/</span>
+                <label className="flex flex-col gap-1 text-xs text-muted">
                   Total
                   <input
                     type="number" min={1} max={99} maxLength={2}
                     value={form.installmentTotal}
                     onChange={(e) => setForm({ ...form, installmentTotal: e.target.value })}
-                    className="w-14 rounded-lg border border-black/10 bg-white px-2 py-1.5 text-center text-sm tabular-nums dark:border-white/15 dark:bg-neutral-800"
+                    className="w-14 rounded-lg border border-line bg-surface px-2 py-1.5 text-center text-sm tabular-nums  "
                   />
                 </label>
               </div>
             )}
 
-            <label className="flex flex-col gap-1 text-xs text-neutral-500">
+            <label className="flex flex-col gap-1 text-xs text-muted">
               Category
               <CategoryInput
                 value={form.category}
@@ -433,9 +433,9 @@ export function CardMonth({ data }: { data: CardMonthData }) {
                 onChange={(v) => setForm({ ...form, category: v })}
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs text-neutral-500">
+            <label className="flex flex-col gap-1 text-xs text-muted">
               Amount
-              <div className="rounded-lg border border-black/10 dark:border-white/15">
+              <div className="rounded-lg border border-line">
                 <MoneyCell value={form.amount} onCommit={(v) => setForm({ ...form, amount: v })} align="left" />
               </div>
             </label>
@@ -445,13 +445,13 @@ export function CardMonth({ data }: { data: CardMonthData }) {
             <button
               onClick={submit}
               disabled={isPending}
-              className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-white dark:text-neutral-900"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60  "
             >
               {form.id ? "Save changes" : "Add transaction"}
             </button>
             <button
               onClick={() => { setForm(emptyForm()); setShowForm(false); }}
-              className="rounded-lg px-4 py-2 text-sm text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+              className="rounded-lg px-4 py-2 text-sm text-muted hover:bg-surface-hover"
             >
               Cancel
             </button>
@@ -480,12 +480,12 @@ function Th({
     <th className={`px-2 py-2 font-medium ${align === "right" ? "text-right" : "text-left"}`}>
       <button
         onClick={() => onSort(col)}
-        className={`inline-flex items-center gap-1 hover:text-neutral-800 dark:hover:text-neutral-200 ${
-          active ? "text-neutral-800 dark:text-neutral-200" : ""
+        className={`inline-flex items-center gap-1 hover:text-ink  ${
+          active ? "text-ink " : ""
         }`}
       >
         {label}
-        <span className="text-[10px] text-neutral-400">
+        <span className="text-[10px] text-faint">
           {active ? (sort.dir === 1 ? "▲" : "▼") : "↕"}
         </span>
       </button>
@@ -505,23 +505,23 @@ function ReportCard({
   empty?: string;
 }) {
   return (
-    <div className="rounded-xl border border-black/10 p-3 dark:border-white/10">
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">{title}</h3>
+    <div className="rounded-xl border border-line p-3 ">
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{title}</h3>
       {rows.length === 0 ? (
-        <p className="text-xs text-neutral-400">{empty ?? "—"}</p>
+        <p className="text-xs text-faint">{empty ?? "—"}</p>
       ) : (
         <>
           <ul className="space-y-1 text-sm">
             {rows.map(([k, v], i) => (
               <li key={i} className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-neutral-600 dark:text-neutral-300">{k}</span>
-                <span className="shrink-0 whitespace-nowrap tabular-nums text-neutral-500">{v}</span>
+                <span className="truncate text-ink">{k}</span>
+                <span className="shrink-0 whitespace-nowrap tabular-nums text-muted">{v}</span>
               </li>
             ))}
           </ul>
           {total != null && rows.length > 1 && (
-            <div className="mt-2 flex justify-between gap-2 border-t border-black/10 pt-1.5 text-sm font-medium dark:border-white/10">
-              <span className="text-neutral-500">Total</span>
+            <div className="mt-2 flex justify-between gap-2 border-t border-line pt-1.5 text-sm font-medium ">
+              <span className="text-muted">Total</span>
               <span className="shrink-0 whitespace-nowrap tabular-nums">{total}</span>
             </div>
           )}
@@ -535,20 +535,20 @@ function Reconciliation({ appTotal, billTotal }: { appTotal: number; billTotal: 
   const diff = appTotal - billTotal;
   const ok = Math.abs(diff) < 1; // ignore sub-real rounding / prior-balance carryover
   return (
-    <div className="rounded-xl border border-black/10 p-3 dark:border-white/10">
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+    <div className="rounded-xl border border-line p-3 ">
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
         Reconciliation
       </h3>
       <div className="space-y-1 text-sm">
         <div className="flex justify-between gap-2">
-          <span className="text-neutral-500">App total</span>
+          <span className="text-muted">App total</span>
           <span className="tabular-nums">{formatMoney(appTotal)}</span>
         </div>
         <div className="flex justify-between gap-2">
-          <span className="text-neutral-500">Bill total</span>
+          <span className="text-muted">Bill total</span>
           <span className="tabular-nums">{formatMoney(billTotal)}</span>
         </div>
-        <div className={`flex justify-between gap-2 border-t border-black/10 pt-1.5 font-medium dark:border-white/10 ${ok ? "text-green-600 dark:text-green-400" : "text-amber-600 dark:text-amber-400"}`}>
+        <div className={`flex justify-between gap-2 border-t border-line pt-1.5 font-medium  ${ok ? "text-pos" : "text-accent"}`}>
           <span>{ok ? "Match" : "Difference"}</span>
           <span className="tabular-nums">{ok ? "✓" : formatMoneySigned(diff)}</span>
         </div>

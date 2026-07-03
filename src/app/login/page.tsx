@@ -68,25 +68,25 @@ export default function LoginPage() {
 
   return (
     <main className="flex flex-1 items-center justify-center p-6">
-      <div className="w-full max-w-sm rounded-2xl border border-black/10 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-neutral-900">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-8 shadow-sm  ">
         <h1 className="text-2xl font-semibold tracking-tight">Finance</h1>
-        <p className="mt-2 text-sm text-neutral-500">
+        <p className="mt-2 text-sm text-muted">
           Sign in to manage your cash flow, card bills and investments.
         </p>
 
         <button
           onClick={signInWithGoogle}
           disabled={loading}
-          className="mt-8 flex w-full items-center justify-center gap-3 rounded-lg border border-black/10 bg-white px-4 py-2.5 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50 disabled:opacity-60 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+          className="mt-8 flex w-full items-center justify-center gap-3 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-elevated disabled:opacity-60    "
         >
           <GoogleIcon />
           {loading ? "Working…" : "Continue with Google"}
         </button>
 
-        <div className="my-6 flex items-center gap-3 text-xs text-neutral-400">
-          <span className="h-px flex-1 bg-black/10 dark:bg-white/10" />
+        <div className="my-6 flex items-center gap-3 text-xs text-faint">
+          <span className="h-px flex-1 bg-line " />
           or
-          <span className="h-px flex-1 bg-black/10 dark:bg-white/10" />
+          <span className="h-px flex-1 bg-line " />
         </div>
 
         <form onSubmit={submitEmail} className="space-y-3">
@@ -96,7 +96,7 @@ export default function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email"
-            className="w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400 dark:border-white/15 dark:bg-neutral-800"
+            className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-accent  "
           />
           <input
             type="password"
@@ -105,12 +105,12 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Password"
-            className="w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400 dark:border-white/15 dark:bg-neutral-800"
+            className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-accent  "
           />
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-700 disabled:opacity-60 dark:bg-white dark:text-neutral-900"
+            className="w-full rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-hover disabled:opacity-60  "
           >
             {mode === "signin" ? "Sign in" : "Create account"}
           </button>
@@ -122,15 +122,15 @@ export default function LoginPage() {
             setError(null);
             setInfo(null);
           }}
-          className="mt-4 w-full text-center text-xs text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
+          className="mt-4 w-full text-center text-xs text-muted hover:text-ink "
         >
           {mode === "signin"
             ? "Need an account? Create one"
             : "Already have an account? Sign in"}
         </button>
 
-        {info && <p className="mt-4 text-sm text-green-600">{info}</p>}
-        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+        {info && <p className="mt-4 text-sm text-pos">{info}</p>}
+        {error && <p className="mt-4 text-sm text-neg">{error}</p>}
       </div>
     </main>
   );

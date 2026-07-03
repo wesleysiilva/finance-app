@@ -10,5 +10,7 @@ export default async function CashFlowPage(props: {
 
   const data = await getCashFlowYear(year);
 
-  return <CashFlowGrid data={data} />;
+  // key={year} forces a remount on year change so the grid's local state
+  // (amounts/opening) re-initializes from the new year's data.
+  return <CashFlowGrid key={year} data={data} />;
 }

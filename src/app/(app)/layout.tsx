@@ -18,21 +18,21 @@ export default async function AppLayout({
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-10 border-b border-black/10 bg-white/80 backdrop-blur dark:border-white/10 dark:bg-neutral-950/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+      <header className="sticky top-0 z-30 border-b border-line bg-elevated/90 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-4 px-6 py-3">
           <div className="flex items-center gap-6">
-            <span className="text-lg font-semibold tracking-tight">Finance</span>
+            <span className="text-base font-semibold tracking-tight">Finance</span>
             <NavLinks />
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-neutral-500 md:inline">
+            <span className="hidden text-sm text-muted md:inline">
               {user.email}
             </span>
             <SignOutButton />
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-[1600px] flex-1 px-6 py-6">{children}</main>
     </div>
   );
 }

@@ -76,11 +76,11 @@ export function CashFlowGrid({ data }: { data: CashFlowYear }) {
     <div className="space-y-4">
       <Header data={data} />
 
-      <div className="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
+      <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="bg-neutral-50 text-neutral-500 dark:bg-neutral-900">
-              <th className="sticky left-0 z-10 bg-neutral-50 px-3 py-2 text-left font-medium dark:bg-neutral-900">
+            <tr className="bg-elevated text-muted ">
+              <th className="sticky left-0 z-10 bg-elevated px-3 py-2 text-left font-medium ">
                 Line
               </th>
               {MONTHS.map((m) => (
@@ -160,7 +160,7 @@ function Header({ data }: { data: CashFlowYear }) {
       <select
         value={data.year}
         onChange={(e) => router.push(`/cash-flow?year=${e.target.value}`)}
-        className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm dark:border-white/15 dark:bg-neutral-900"
+        className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm  "
       >
         {options.map((y) => (
           <option key={y} value={y}>{y}</option>
@@ -172,13 +172,11 @@ function Header({ data }: { data: CashFlowYear }) {
 
 function SectionLabel({ label }: { label: string }) {
   return (
-    <tr>
-      <td
-        colSpan={15}
-        className="sticky left-0 bg-neutral-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:bg-neutral-800"
-      >
+    <tr className="bg-surface-hover">
+      <td className="sticky left-0 z-20 bg-surface-hover px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted whitespace-nowrap">
         {label}
       </td>
+      <td colSpan={14} className="bg-surface-hover" />
     </tr>
   );
 }
@@ -201,10 +199,10 @@ function LineRow({
   locked?: boolean;
 }) {
   return (
-    <tr className="border-t border-black/5 hover:bg-neutral-50/50 dark:border-white/5 dark:hover:bg-neutral-900/50">
-      <td className="sticky left-0 z-10 bg-white px-1 dark:bg-neutral-950">
+    <tr className="border-t border-line">
+      <td className="sticky left-0 z-10 bg-surface px-1">
         <div className="flex items-center gap-1">
-          {locked && <Lock size={12} className="shrink-0 text-neutral-400" />}
+          {locked && <Lock size={12} className="shrink-0 text-faint" />}
           <input
             defaultValue={name}
             onBlur={(e) => {
@@ -212,7 +210,7 @@ function LineRow({
               if (v && v !== name) onRename(v);
               else e.target.value = name;
             }}
-            className="w-40 bg-transparent px-2 py-1 text-sm font-medium outline-none focus:rounded focus:bg-blue-50 dark:focus:bg-blue-950"
+            className="w-40 bg-transparent px-2 py-1 text-sm font-medium outline-none focus:rounded focus:bg-accent/10 "
           />
         </div>
       </td>
@@ -221,7 +219,7 @@ function LineRow({
           <MoneyCell value={v} disabled={locked} onCommit={(nv) => onCommit(m, nv)} />
         </td>
       ))}
-      <td className="px-3 py-1 text-right text-sm font-medium tabular-nums text-neutral-700 dark:text-neutral-300">
+      <td className="px-3 py-1 text-right text-sm font-medium tabular-nums text-ink whitespace-nowrap">
         {formatMoney(total)}
       </td>
       <td className="px-1">
@@ -229,7 +227,7 @@ function LineRow({
           <button
             onClick={onDelete}
             title="Delete line"
-            className="rounded p-1 text-neutral-300 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950"
+            className="rounded p-1 text-faint hover:bg-surface-hover hover:text-neg "
           >
             <Trash2 size={14} />
           </button>
@@ -255,27 +253,28 @@ function TotalRow({
   muted?: boolean;
 }) {
   const fmt = signed ? formatMoneySigned : formatMoney;
+  const rowBg = emphasize ? "bg-elevated" : "bg-surface";
   return (
     <tr
-      className={`border-t border-black/10 dark:border-white/10 ${
-        emphasize ? "bg-neutral-50 font-semibold dark:bg-neutral-900" : ""
-      } ${muted ? "text-neutral-500" : ""}`}
+      className={`border-t border-line ${rowBg} ${
+        emphasize ? "font-semibold" : ""
+      } ${muted ? "text-muted" : ""}`}
     >
-      <td className="sticky left-0 z-10 bg-inherit px-3 py-1.5 text-left text-sm font-medium">
+      <td className={`sticky left-0 z-10 ${rowBg} px-3 py-1.5 text-left text-sm font-medium whitespace-nowrap`}>
         {label}
       </td>
       {values.map((v, m) => (
         <td
           key={m}
-          className={`px-2 py-1.5 text-right text-sm tabular-nums ${
-            signed && v < 0 ? "text-red-600 dark:text-red-400" : ""
+          className={`px-2 py-1.5 text-right text-sm tabular-nums whitespace-nowrap ${
+            signed && v < 0 ? "text-neg" : signed && v > 0 ? "text-pos" : ""
           }`}
         >
           {fmt(v)}
         </td>
       ))}
-      <td className="px-3 py-1.5 text-right text-sm tabular-nums">{fmt(total)}</td>
-      <td />
+      <td className="px-3 py-1.5 text-right text-sm tabular-nums whitespace-nowrap">{fmt(total)}</td>
+      <td className={rowBg} />
     </tr>
   );
 }
@@ -298,19 +297,19 @@ function AddLine({ onAdd }: { onAdd: (name: string, direction: Direction) => voi
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="New line name…"
-        className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm dark:border-white/15 dark:bg-neutral-900"
+        className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm  "
       />
       <select
         value={direction}
         onChange={(e) => setDirection(e.target.value as Direction)}
-        className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm dark:border-white/15 dark:bg-neutral-900"
+        className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm  "
       >
         <option value="outflow">Outflow</option>
         <option value="inflow">Inflow</option>
       </select>
       <button
         type="submit"
-        className="flex items-center gap-1 rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"
+        className="flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent-hover  "
       >
         <Plus size={15} /> Add line
       </button>
@@ -328,9 +327,9 @@ function OpeningBalanceRow({
   onCommit: (value: number) => void;
 }) {
   return (
-    <div className="flex items-center gap-3 text-sm text-neutral-500">
+    <div className="flex items-center gap-3 text-sm text-muted">
       <span>Opening checking balance ({year}):</span>
-      <div className="w-32 rounded-lg border border-black/10 dark:border-white/15">
+      <div className="w-32 rounded-lg border border-line">
         <MoneyCell value={value} onCommit={onCommit} />
       </div>
     </div>
@@ -339,15 +338,15 @@ function OpeningBalanceRow({
 
 function EmptyState({ onSeed }: { onSeed: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-black/15 py-20 text-center dark:border-white/15">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line py-20 text-center ">
       <h2 className="text-lg font-semibold">No cash-flow lines yet</h2>
-      <p className="mt-1 max-w-sm text-sm text-neutral-500">
+      <p className="mt-1 max-w-sm text-sm text-muted">
         Start with a default set of lines (rent, power, internet, salary…) and
         edit from there, or add your own.
       </p>
       <button
         onClick={onSeed}
-        className="mt-6 flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"
+        className="mt-6 flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover  "
       >
         <Plus size={16} /> Add default lines
       </button>
