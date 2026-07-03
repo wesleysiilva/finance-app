@@ -44,9 +44,14 @@ export function Dashboard({ data }: { data: DashboardData }) {
         </Panel>
       </div>
 
-      <Panel title="Card spend by category">
-        <CategoryBars categories={data.categories} />
-      </Panel>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="Card spend by category">
+          <CategoryBars categories={data.categories} empty="No card spending yet." />
+        </Panel>
+        <Panel title="Pix by category">
+          <CategoryBars categories={data.pixCategories} empty="No Pix yet." />
+        </Panel>
+      </div>
     </div>
   );
 }
@@ -123,9 +128,15 @@ function BalanceLine({ months }: { months: DashboardData["months"] }) {
   );
 }
 
-function CategoryBars({ categories }: { categories: DashboardData["categories"] }) {
+function CategoryBars({
+  categories,
+  empty,
+}: {
+  categories: DashboardData["categories"];
+  empty: string;
+}) {
   if (categories.length === 0) {
-    return <p className="text-sm text-faint">No card spending yet.</p>;
+    return <p className="text-sm text-faint">{empty}</p>;
   }
   const max = Math.max(...categories.map((c) => c.sum));
   return (

@@ -1,5 +1,5 @@
 export type Direction = "outflow" | "inflow";
-export type LineKind = "regular" | "card_link";
+export type LineKind = "regular" | "card_link" | "pix_link";
 
 export type CardTxType =
   | "one_off"
@@ -36,6 +36,17 @@ export interface CardTransaction {
   type: CardTxType;
   /** True for virtual rows shown in projected future months (not stored). */
   projected?: boolean;
+}
+
+export interface PixEntry {
+  id: string;
+  year: number;
+  month: number;
+  tx_date: string; // ISO date "YYYY-MM-DD"
+  recipient: string | null;
+  amount: number;
+  category_id: string | null;
+  category_name: string | null;
 }
 
 export interface CashFlowLine {

@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getCashFlowYear } from "@/lib/cashflow/queries";
+import { getPixYearByCategory } from "@/lib/pix/queries";
 import { fetchAll } from "@/lib/supabase/paginate";
 
 export interface MonthPoint {
@@ -15,6 +16,7 @@ export interface DashboardData {
   months: MonthPoint[];
   invested: number[]; // running total invested per month
   categories: { name: string; sum: number }[]; // card spend by category (year)
+  pixCategories: { name: string; sum: number }[]; // Pix spend by category (year), summed separately from cards
   yearOutflow: number;
   yearInflow: number;
   yearNet: number;
@@ -73,6 +75,9 @@ export async function getDashboardData(year: number): Promise<DashboardData> {
     .map(([name, sum]) => ({ name, sum }))
     .sort((a, b) => b.sum - a.sum);
 
+  // Pix spend by category — summed independently from cards (never combined).
+  const pixCategories = await getPixYearByCategory(year);
+
   const yearOutflow = months.reduce((a, x) => a + x.outflow, 0);
   const yearInflow = months.reduce((a, x) => a + x.inflow, 0);
 
@@ -81,6 +86,7 @@ export async function getDashboardData(year: number): Promise<DashboardData> {
     months,
     invested,
     categories,
+    pixCategories,
     yearOutflow,
     yearInflow,
     yearNet: yearInflow - yearOutflow,

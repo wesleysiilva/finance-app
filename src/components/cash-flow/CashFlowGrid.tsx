@@ -97,7 +97,7 @@ export function CashFlowGrid({ data }: { data: CashFlowYear }) {
               <LineRow
                 key={line.id}
                 name={line.name}
-                locked={line.kind === "card_link"}
+                locked={line.kind === "card_link" || line.kind === "pix_link"}
                 values={amounts[line.id] ?? Array(12).fill(0)}
                 total={rowTotal(line.id)}
                 onCommit={(m, v) => commitEntry(line.id, m, v)}

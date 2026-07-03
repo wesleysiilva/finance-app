@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getCardMonthlyTotalsByCard } from "@/lib/card/summaries";
+import { getPixMonthlyTotals } from "@/lib/pix/queries";
 import type { CashFlowLine, CashFlowYear } from "@/lib/types";
 
 const EMPTY_12 = () => Array<number>(12).fill(0);
@@ -8,7 +9,7 @@ const EMPTY_12 = () => Array<number>(12).fill(0);
 export async function getCashFlowYear(year: number): Promise<CashFlowYear> {
   const supabase = await createClient();
 
-  const [linesRes, entriesRes, invRes, openingRes, yearsRes, cardTotalsByCard] =
+  const [linesRes, entriesRes, invRes, openingRes, yearsRes, cardTotalsByCard, pixTotals] =
     await Promise.all([
       supabase
         .from("cash_flow_lines")
@@ -34,6 +35,8 @@ export async function getCashFlowYear(year: number): Promise<CashFlowYear> {
       supabase.from("cash_flow_entries").select("year"),
       // Pre-aggregated card totals per month, PER CARD (card_month_summaries).
       getCardMonthlyTotalsByCard(year),
+      // Monthly Pix totals for the single 'Pix' line.
+      getPixMonthlyTotals(year),
     ]);
 
   const lines = (linesRes.data ?? []) as CashFlowLine[];
@@ -45,10 +48,13 @@ export async function getCashFlowYear(year: number): Promise<CashFlowYear> {
     amounts[e.line_id][e.month - 1] = Number(e.amount);
   }
 
-  // Auto-fill each card-linked line from ITS card's pre-computed monthly total.
+  // Auto-fill each card-linked line from ITS card's pre-computed monthly total,
+  // and the single Pix line from the monthly Pix totals.
   for (const line of lines) {
     if (line.kind === "card_link" && line.card_id) {
       amounts[line.id] = cardTotalsByCard.get(line.card_id) ?? EMPTY_12();
+    } else if (line.kind === "pix_link") {
+      amounts[line.id] = pixTotals;
     }
   }
 

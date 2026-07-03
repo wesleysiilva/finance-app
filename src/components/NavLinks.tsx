@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Wallet, CreditCard, LineChart, PiggyBank } from "lucide-react";
+import { Wallet, CreditCard, LineChart, PiggyBank, Zap } from "lucide-react";
 
 const LINKS = [
   { href: "/cash-flow", label: "Cash Flow", icon: Wallet },
   { href: "/card", label: "Card", icon: CreditCard },
+  { href: "/pix", label: "Pix", icon: Zap },
   { href: "/investments", label: "Investments", icon: PiggyBank },
   { href: "/dashboard", label: "Dashboard", icon: LineChart },
 ];

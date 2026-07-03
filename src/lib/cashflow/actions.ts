@@ -114,10 +114,11 @@ export async function setOpeningBalance(
 const DEFAULT_LINES: {
   name: string;
   direction: "outflow" | "inflow";
-  kind: "regular" | "card_link";
+  kind: "regular" | "card_link" | "pix_link";
   sort_order: number;
 }[] = [
   { name: "Santander Card", direction: "outflow", kind: "card_link", sort_order: 0 },
+  { name: "Pix", direction: "outflow", kind: "pix_link", sort_order: 100 },
   { name: "Nu Card", direction: "outflow", kind: "regular", sort_order: 1 },
   { name: "Rent", direction: "outflow", kind: "regular", sort_order: 2 },
   { name: "Power", direction: "outflow", kind: "regular", sort_order: 3 },
