@@ -54,4 +54,10 @@ export interface BillParser {
   bank: string; // matches `cards.bank`; the registry key
   label: string; // human label shown in the UI ("Santander")
   parse(pages: PdfPage[]): ParsedBill;
+  /**
+   * Best-effort content sniff: does this PDF look like THIS bank's bill?
+   * Used to auto-route an uploaded bill to the right parser regardless of the
+   * card's configured bank. Should be cheap and specific (unique markers).
+   */
+  detect?(pages: PdfPage[]): boolean;
 }

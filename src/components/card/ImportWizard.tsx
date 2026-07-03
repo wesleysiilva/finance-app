@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, FileText, Loader2, ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import type { ParsedBill, TxType } from "@/lib/card/parsers";
+import type { TxType } from "@/lib/card/parsers";
 import { MONTHS_LONG, formatMoney, formatMoneySigned } from "@/lib/money";
 import { CategoryInput } from "@/components/CategoryInput";
 import { importCardTransactions, getCategorySuggestions } from "@/lib/card/actions";
@@ -52,8 +52,10 @@ export function ImportWizard({
   const [isPending, startTransition] = useTransition();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [statementTotal, setStatementTotal] = useState<number | null>(null);
+  const [detectedBank, setDetectedBank] = useState<string>(bank);
   const [year, setYear] = useState(defaultYear);
   const [month, setMonth] = useState(defaultMonth);
   const [confirming, setConfirming] = useState(false);
@@ -62,13 +64,20 @@ export function ImportWizard({
   async function onFile(file: File) {
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
       const { extractBill } = await import("@/lib/card/pdfExtract");
-      const bill: ParsedBill = await extractBill(file, bank);
+      const bill = await extractBill(file, bank);
       if (bill.transactions.length === 0) {
         setError("No transactions found. Is this a bill PDF with a text layer?");
         setBusy(false);
         return;
+      }
+      setDetectedBank(bill.detectedBank);
+      if (bill.bankMismatch) {
+        setNotice(
+          `This looks like a ${bill.detectedBank} bill (the card is set to “${bank}”). It was parsed with the ${bill.detectedBank} reader, and importing will set this card's bank to ${bill.detectedBank}.`,
+        );
       }
       setStatementTotal(bill.statementTotal);
 
@@ -152,6 +161,7 @@ export function ImportWizard({
     setConfirming(false);
     const payload = {
       cardId,
+      bank: detectedBank,
       year,
       month,
       statementTotal,
@@ -209,6 +219,7 @@ export function ImportWizard({
       )}
 
       {error && <p className="rounded-lg bg-neg/10 px-4 py-2 text-sm text-neg ">{error}</p>}
+      {notice && <p className="rounded-lg bg-accent/10 px-4 py-2 text-sm text-accent ">{notice}</p>}
 
       {rows && (
         <>

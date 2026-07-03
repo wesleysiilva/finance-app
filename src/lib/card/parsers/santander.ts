@@ -279,8 +279,17 @@ function parse(pages: PdfPage[]): ParsedBill {
   return { transactions, statementTotal, statementMonth, statementYear };
 }
 
+// Content sniff: Santander bills carry the brand and the "Saldo Desta Fatura"
+// closing-balance label; the cardholder line "NAME - 5228 XXXX XXXX 0714" is
+// also distinctive.
+function detect(pages: PdfPage[]): boolean {
+  const n = normalize(pages.map((p) => p.tokens.map((t) => t.str).join(" ")).join(" "));
+  return n.includes("santander") || n.includes("saldo desta fatura");
+}
+
 export const santanderParser: BillParser = {
   bank: "santander",
   label: "Santander",
   parse,
+  detect,
 };

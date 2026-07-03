@@ -289,6 +289,9 @@ const importRowSchema = z.object({
 
 const importSchema = z.object({
   cardId: z.string().uuid(),
+  // Bank the bill was parsed as (auto-detected from its content). If it differs
+  // from the card's stored bank, the card is corrected to match.
+  bank: z.string().trim().min(1).max(40).optional(),
   year: z.number().int(),
   month: z.number().int().min(1).max(12),
   statementTotal: z.number().finite().nullable().optional(),
@@ -333,8 +336,19 @@ interface ExistingRow {
 }
 
 export async function importCardTransactions(input: z.infer<typeof importSchema>) {
-  const { cardId, year, month, statementTotal, createAdjustment, rows } = importSchema.parse(input);
+  const { cardId, bank, year, month, statementTotal, createAdjustment, rows } = importSchema.parse(input);
   const { supabase, userId } = await requireUser();
+
+  // Correct the card's stored bank to what the bill was actually parsed as, so
+  // the detected-bank matches the card going forward (only for a known parser).
+  if (bank && getParser(bank).bank === bank) {
+    await supabase
+      .from("cards")
+      .update({ bank })
+      .eq("id", cardId)
+      .eq("user_id", userId)
+      .neq("bank", bank);
+  }
 
   // Persist the bill's own total for later reconciliation (best-effort).
   if (statementTotal != null) {

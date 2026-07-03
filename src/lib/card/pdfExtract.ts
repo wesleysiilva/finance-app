@@ -1,9 +1,18 @@
 // Browser-only: extract text tokens from a card-bill PDF with pdf.js and run
-// the parser matching the card's bank. The raw file never leaves the browser
-// (privacy: only the parsed, structured rows are later sent to the server).
-import { getParser, type ParsedBill, type PdfPage } from "@/lib/card/parsers";
+// the right parser. The bank is auto-detected from the PDF's content, falling
+// back to the card's configured bank when detection is inconclusive. The raw
+// file never leaves the browser (privacy: only the parsed, structured rows are
+// later sent to the server).
+import { detectBank, getParser, type ParsedBill, type PdfPage } from "@/lib/card/parsers";
 
-export async function extractBill(file: File, bank: string): Promise<ParsedBill> {
+export interface ExtractResult extends ParsedBill {
+  /** Bank the parser was chosen for (detected from content, else the card's). */
+  detectedBank: string;
+  /** True when the detected bank differs from the card's configured bank. */
+  bankMismatch: boolean;
+}
+
+export async function extractBill(file: File, bank: string): Promise<ExtractResult> {
   const pdfjs = await import("pdfjs-dist");
   // Served from /public (copied from node_modules/pdfjs-dist/build) so the
   // worker resolves reliably regardless of bundler. Keep in sync with the
@@ -30,5 +39,11 @@ export async function extractBill(file: File, bank: string): Promise<ParsedBill>
     });
   }
 
-  return getParser(bank).parse(pages);
+  const detected = detectBank(pages);
+  const parser = detected ?? getParser(bank);
+  return {
+    ...parser.parse(pages),
+    detectedBank: parser.bank,
+    bankMismatch: detected != null && detected.bank !== bank,
+  };
 }
