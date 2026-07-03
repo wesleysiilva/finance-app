@@ -30,8 +30,11 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files — never commit real secrets (Supabase URL/keys live here).
+# The example templates are safe to commit.
 .env*
+!.env.example
+!.env.local.example
 
 # vercel
 .vercel
@@ -39,3 +42,23 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# --- project-specific ---
+
+# Supabase: keep migrations + config.toml; never commit local data or CLI temp.
+/supabase/import_*.sql
+/supabase/.temp/
+/supabase/.branches/
+/supabase/seed.sql
+
+# Dev-only diagnostic scripts — they reference local file paths and personal
+# financial data (PDFs/spreadsheet); not part of the app.
+/scripts/
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+Thumbs.db
+Desktop.ini

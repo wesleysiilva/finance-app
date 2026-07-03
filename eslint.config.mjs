@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Dev-only Node scripts and static/public assets (incl. the pdf.js worker).
+    "scripts/**",
+    "public/**",
   ]),
 ]);
 
