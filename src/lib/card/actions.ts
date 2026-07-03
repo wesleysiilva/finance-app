@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { projectMonth } from "@/lib/card/queries";
 import { normDesc, sameMerchant } from "@/lib/card/merchant";
+import { DEFAULT_BANK, getParser } from "@/lib/card/parsers";
 import { fetchAll } from "@/lib/supabase/paginate";
 import type { CardTransaction } from "@/lib/types";
 
@@ -64,7 +65,90 @@ async function recordMerchantRule(
   }
 }
 
+// --- Cards CRUD ------------------------------------------------------------
+// A card owns its transactions/statements/summaries and one cash-flow outflow
+// line (kind 'card_link') whose amounts auto-fill from the card's monthly total.
+
+const cardSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  bank: z.string().trim().min(1).max(40).optional(),
+  last4: z.string().trim().regex(/^\d{4}$/).nullable().optional(),
+});
+
+export async function createCard(input: z.infer<typeof cardSchema>) {
+  const data = cardSchema.parse(input);
+  const { supabase, userId } = await requireUser();
+  // Keep bank to a registered parser so imports have something to route to.
+  const bank = data.bank && getParser(data.bank).bank === data.bank ? data.bank : DEFAULT_BANK;
+
+  const { data: card, error } = await supabase
+    .from("cards")
+    .insert({ user_id: userId, name: data.name, bank, last4: data.last4 ?? null })
+    .select("id")
+    .single();
+  if (error) throw new Error(error.message);
+
+  // Give the card its cash-flow line (outflow, auto-filled). Placed after any
+  // existing outflow lines.
+  const { data: last } = await supabase
+    .from("cash_flow_lines")
+    .select("sort_order")
+    .eq("user_id", userId)
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const sort_order = (last?.sort_order ?? 0) + 1;
+  await supabase.from("cash_flow_lines").insert({
+    user_id: userId,
+    name: data.name,
+    direction: "outflow",
+    kind: "card_link",
+    card_id: card.id,
+    sort_order,
+  });
+
+  revalidatePath("/card");
+  revalidatePath("/cash-flow");
+  return { id: card.id as string };
+}
+
+export async function renameCard(id: string, name: string) {
+  const clean = name.trim();
+  if (!clean) throw new Error("Name required");
+  const { supabase, userId } = await requireUser();
+  const { error } = await supabase
+    .from("cards")
+    .update({ name: clean })
+    .eq("id", id)
+    .eq("user_id", userId);
+  if (error) throw new Error(error.message);
+  // Keep the linked cash-flow line label in sync.
+  await supabase
+    .from("cash_flow_lines")
+    .update({ name: clean })
+    .eq("user_id", userId)
+    .eq("card_id", id)
+    .eq("kind", "card_link");
+  revalidatePath("/card");
+  revalidatePath("/cash-flow");
+}
+
+// Delete a card and everything it owns. FK ON DELETE CASCADE removes its
+// transactions, statements, summaries and its cash-flow line.
+export async function deleteCard(id: string) {
+  const { supabase, userId } = await requireUser();
+  const { error } = await supabase
+    .from("cards")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/card");
+  revalidatePath("/cash-flow");
+}
+
 const txSchema = z.object({
+  cardId: z.string().uuid(),
   year: z.number().int(),
   month: z.number().int().min(1).max(12),
   description: z.string().trim().min(1).max(120),
@@ -95,6 +179,7 @@ export async function addCardTransaction(input: TxInput) {
 
   const { error } = await supabase.from("card_transactions").insert({
     user_id: userId,
+    card_id: data.cardId,
     year: data.year,
     month: data.month,
     description: data.description,
@@ -142,16 +227,21 @@ export async function deleteCardTransaction(id: string) {
   revalidatePath("/cash-flow");
 }
 
-// Delete every card transaction for the user (recovery/reset before re-importing).
-export async function deleteAllCardTransactions() {
+// Delete every transaction for ONE card (recovery/reset before re-importing).
+export async function deleteAllCardTransactions(cardId: string) {
   const { supabase, userId } = await requireUser();
   const { error } = await supabase
     .from("card_transactions")
     .delete()
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .eq("card_id", cardId);
   if (error) throw new Error(error.message);
   try {
-    await supabase.from("card_statements").delete().eq("user_id", userId);
+    await supabase
+      .from("card_statements")
+      .delete()
+      .eq("user_id", userId)
+      .eq("card_id", cardId);
   } catch {
     // card_statements table may not exist yet — ignore.
   }
@@ -159,14 +249,15 @@ export async function deleteAllCardTransactions() {
   revalidatePath("/cash-flow");
 }
 
-// Delete only the transactions filed under one statement month (and its stored
-// bill total). Materialized installments in OTHER months are kept.
-export async function deleteCardMonth(year: number, month: number) {
+// Delete only one card's transactions filed under a statement month (and its
+// stored bill total). Materialized installments in OTHER months are kept.
+export async function deleteCardMonth(cardId: string, year: number, month: number) {
   const { supabase, userId } = await requireUser();
   const { error } = await supabase
     .from("card_transactions")
     .delete()
     .eq("user_id", userId)
+    .eq("card_id", cardId)
     .eq("year", year)
     .eq("month", month);
   if (error) throw new Error(error.message);
@@ -175,6 +266,7 @@ export async function deleteCardMonth(year: number, month: number) {
       .from("card_statements")
       .delete()
       .eq("user_id", userId)
+      .eq("card_id", cardId)
       .eq("year", year)
       .eq("month", month);
   } catch {
@@ -196,6 +288,7 @@ const importRowSchema = z.object({
 });
 
 const importSchema = z.object({
+  cardId: z.string().uuid(),
   year: z.number().int(),
   month: z.number().int().min(1).max(12),
   statementTotal: z.number().finite().nullable().optional(),
@@ -240,15 +333,15 @@ interface ExistingRow {
 }
 
 export async function importCardTransactions(input: z.infer<typeof importSchema>) {
-  const { year, month, statementTotal, createAdjustment, rows } = importSchema.parse(input);
+  const { cardId, year, month, statementTotal, createAdjustment, rows } = importSchema.parse(input);
   const { supabase, userId } = await requireUser();
 
   // Persist the bill's own total for later reconciliation (best-effort).
   if (statementTotal != null) {
     try {
       await supabase.from("card_statements").upsert(
-        { user_id: userId, year, month, statement_total: statementTotal },
-        { onConflict: "user_id,year,month" },
+        { user_id: userId, card_id: cardId, year, month, statement_total: statementTotal },
+        { onConflict: "user_id,card_id,year,month" },
       );
     } catch {
       // card_statements table not present yet — ignore.
@@ -273,11 +366,13 @@ export async function importCardTransactions(input: z.infer<typeof importSchema>
     await recordMerchantRule(supabase, userId, desc, cid);
   }
 
-  // Build a set of already-stored keys so re-imports don't duplicate.
+  // Build a set of already-stored keys so re-imports don't duplicate. Scoped to
+  // THIS card — the same merchant on another card is a separate charge.
   const existing = await fetchAll<ExistingRow>((from, to) =>
     supabase
       .from("card_transactions")
       .select("description,tx_date,installment_total,amount,type,year,month")
+      .eq("card_id", cardId)
       .range(from, to),
   );
   // Keys ALREADY in the database. Dedup is only against these (cross-import,
@@ -294,14 +389,14 @@ export async function importCardTransactions(input: z.infer<typeof importSchema>
   }
 
   type Payload = {
-    user_id: string; year: number; month: number; description: string;
+    user_id: string; card_id: string; year: number; month: number; description: string;
     tx_date: string | null; installment_current: number | null;
     installment_total: number | null; amount: number; category_id: string | null;
     cardholder_id: null; type: string;
   };
   const payload: Payload[] = [];
-  const push = (p: Omit<Payload, "user_id" | "cardholder_id">) =>
-    payload.push({ ...p, user_id: userId, cardholder_id: null });
+  const push = (p: Omit<Payload, "user_id" | "card_id" | "cardholder_id">) =>
+    payload.push({ ...p, user_id: userId, card_id: cardId, cardholder_id: null });
 
   // Part 1: insert every bill line in the statement month (as charged). Track,
   // per installment series, the HIGHEST installment number the bill lists — a
@@ -382,6 +477,7 @@ export async function importCardTransactions(input: z.infer<typeof importSchema>
       .from("card_transactions")
       .delete()
       .eq("user_id", userId)
+      .eq("card_id", cardId)
       .eq("year", year)
       .eq("month", month)
       .eq("description", "Adjustment");
@@ -491,14 +587,15 @@ export async function getCategorySuggestions(
 
 // Turn the projected month into real transactions (installments rolled forward,
 // subscriptions repeated) so the user can edit/import on top of it.
-export async function materializeProjection(year: number, month: number) {
+export async function materializeProjection(cardId: string, year: number, month: number) {
   const { supabase, userId } = await requireUser();
 
   const { data } = await supabase
     .from("card_transactions")
     .select(
       "id,year,month,description,tx_date,installment_current,installment_total,amount,category_id,cardholder_id,type",
-    );
+    )
+    .eq("card_id", cardId);
 
   const all: CardTransaction[] = (data ?? []).map((r) => ({
     id: r.id,
@@ -520,6 +617,7 @@ export async function materializeProjection(year: number, month: number) {
 
   const rows = projected.map((t) => ({
     user_id: userId,
+    card_id: cardId,
     year,
     month,
     description: t.description,

@@ -14,6 +14,13 @@ export interface Category {
   color: string | null;
 }
 
+export interface Card {
+  id: string;
+  name: string;
+  bank: string; // picks the bill parser (see lib/card/parsers)
+  last4: string | null;
+}
+
 export interface CardTransaction {
   id: string;
   year: number;
@@ -38,6 +45,8 @@ export interface CashFlowLine {
   kind: LineKind;
   sort_order: number;
   active: boolean;
+  /** For card_link lines: the card whose monthly total auto-fills this line. */
+  card_id: string | null;
 }
 
 export interface CashFlowEntry {

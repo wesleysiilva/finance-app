@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { getCardMonthlyTotals } from "@/lib/card/summaries";
+import { getCardMonthlyTotalsByCard } from "@/lib/card/summaries";
 import type { CashFlowLine, CashFlowYear } from "@/lib/types";
 
 const EMPTY_12 = () => Array<number>(12).fill(0);
@@ -8,12 +8,14 @@ const EMPTY_12 = () => Array<number>(12).fill(0);
 export async function getCashFlowYear(year: number): Promise<CashFlowYear> {
   const supabase = await createClient();
 
-  const [linesRes, entriesRes, invRes, openingRes, yearsRes, cardTotals] =
+  const [linesRes, entriesRes, invRes, openingRes, yearsRes, cardTotalsByCard] =
     await Promise.all([
       supabase
         .from("cash_flow_lines")
-        .select("id,name,direction,kind,sort_order,active")
+        .select("id,name,direction,kind,sort_order,active,card_id")
         .order("direction", { ascending: false }) // outflow first
+        // Card lines first within a section: 'card_link' < 'regular' alphabetically.
+        .order("kind", { ascending: true })
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true }),
       supabase
@@ -30,8 +32,8 @@ export async function getCashFlowYear(year: number): Promise<CashFlowYear> {
         .eq("year", year)
         .maybeSingle(),
       supabase.from("cash_flow_entries").select("year"),
-      // Pre-aggregated card totals per month (from card_month_summaries).
-      getCardMonthlyTotals(year),
+      // Pre-aggregated card totals per month, PER CARD (card_month_summaries).
+      getCardMonthlyTotalsByCard(year),
     ]);
 
   const lines = (linesRes.data ?? []) as CashFlowLine[];
@@ -43,9 +45,11 @@ export async function getCashFlowYear(year: number): Promise<CashFlowYear> {
     amounts[e.line_id][e.month - 1] = Number(e.amount);
   }
 
-  // Auto-fill the card-linked line(s) with each month's pre-computed total.
+  // Auto-fill each card-linked line from ITS card's pre-computed monthly total.
   for (const line of lines) {
-    if (line.kind === "card_link") amounts[line.id] = cardTotals;
+    if (line.kind === "card_link" && line.card_id) {
+      amounts[line.id] = cardTotalsByCard.get(line.card_id) ?? EMPTY_12();
+    }
   }
 
   const investments = {

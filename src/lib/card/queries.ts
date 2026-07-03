@@ -53,14 +53,17 @@ export interface CardMonth {
 
 const periodOf = (t: { year: number; month: number }) => t.year * 12 + (t.month - 1);
 
-/** Latest statement month that had a bill imported (else the latest month with
- *  any real charge; else null). Used to pick the default Card view. */
-export async function getLatestStatementPeriod(): Promise<{ year: number; month: number } | null> {
+/** Latest statement month that had a bill imported for a card (else the latest
+ *  month with any real charge; else null). Used to pick the default Card view. */
+export async function getLatestStatementPeriod(
+  cardId: string,
+): Promise<{ year: number; month: number } | null> {
   const supabase = await createClient();
   try {
     const { data } = await supabase
       .from("card_statements")
       .select("year,month")
+      .eq("card_id", cardId)
       .order("year", { ascending: false })
       .order("month", { ascending: false })
       .limit(1)
@@ -73,6 +76,7 @@ export async function getLatestStatementPeriod(): Promise<{ year: number; month:
   const { data } = await supabase
     .from("card_transactions")
     .select("year,month,type")
+    .eq("card_id", cardId)
     .neq("type", "installment")
     .order("year", { ascending: false })
     .order("month", { ascending: false })
@@ -85,6 +89,7 @@ const SELECT =
   "id,year,month,description,tx_date,installment_current,installment_total,amount,category_id,cardholder_id,type,categories(name)";
 
 export async function getCardMonth(
+  cardId: string,
   year: number,
   month: number,
 ): Promise<CardMonth> {
@@ -94,14 +99,15 @@ export async function getCardMonth(
     supabase
       .from("card_transactions")
       .select(SELECT)
+      .eq("card_id", cardId)
       .eq("year", year)
       .eq("month", month)
       .order("type", { ascending: true })
       .order("tx_date", { ascending: true }),
     supabase.from("categories").select("id,name,color").order("name"),
-    // Paginated — the whole table can exceed the 1000-row cap.
+    // Paginated — one card's history can still exceed the 1000-row cap.
     fetchAll<CardRow>((from, to) =>
-      supabase.from("card_transactions").select(SELECT).range(from, to) as unknown as PromiseLike<{ data: CardRow[] | null; error: unknown }>,
+      supabase.from("card_transactions").select(SELECT).eq("card_id", cardId).range(from, to) as unknown as PromiseLike<{ data: CardRow[] | null; error: unknown }>,
     ),
   ]);
 
@@ -140,6 +146,7 @@ export async function getCardMonth(
     const { data } = await supabase
       .from("card_statements")
       .select("statement_total")
+      .eq("card_id", cardId)
       .eq("year", year)
       .eq("month", month)
       .maybeSingle();

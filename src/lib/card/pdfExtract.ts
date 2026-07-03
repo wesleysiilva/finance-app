@@ -1,9 +1,9 @@
-// Browser-only: extract text tokens from a Santander PDF with pdf.js and run
-// the pure parser. The raw file never leaves the browser (privacy: only the
-// parsed, structured rows are later sent to the server).
-import { parseFatura, type FaturaPage, type ParsedBill } from "@/lib/card/faturaParser";
+// Browser-only: extract text tokens from a card-bill PDF with pdf.js and run
+// the parser matching the card's bank. The raw file never leaves the browser
+// (privacy: only the parsed, structured rows are later sent to the server).
+import { getParser, type ParsedBill, type PdfPage } from "@/lib/card/parsers";
 
-export async function extractFatura(file: File): Promise<ParsedBill> {
+export async function extractBill(file: File, bank: string): Promise<ParsedBill> {
   const pdfjs = await import("pdfjs-dist");
   // Served from /public (copied from node_modules/pdfjs-dist/build) so the
   // worker resolves reliably regardless of bundler. Keep in sync with the
@@ -13,7 +13,7 @@ export async function extractFatura(file: File): Promise<ParsedBill> {
   const buf = await file.arrayBuffer();
   const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
 
-  const pages: FaturaPage[] = [];
+  const pages: PdfPage[] = [];
   for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i);
     const tc = await page.getTextContent();
@@ -30,5 +30,5 @@ export async function extractFatura(file: File): Promise<ParsedBill> {
     });
   }
 
-  return parseFatura(pages);
+  return getParser(bank).parse(pages);
 }

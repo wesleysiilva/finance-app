@@ -4,15 +4,15 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, FileText, Loader2, ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import type { ParsedBill, ParsedType } from "@/lib/card/faturaParser";
+import type { ParsedBill, TxType } from "@/lib/card/parsers";
 import { MONTHS_LONG, formatMoney, formatMoneySigned } from "@/lib/money";
 import { CategoryInput } from "@/components/CategoryInput";
 import { importCardTransactions, getCategorySuggestions } from "@/lib/card/actions";
 
 import { normDesc, sameMerchant } from "@/lib/card/merchant";
 
-const TYPES: ParsedType[] = ["one_off", "installment", "subscription", "payment", "credit"];
-const TYPE_LABEL: Record<ParsedType, string> = {
+const TYPES: TxType[] = ["one_off", "installment", "subscription", "payment", "credit"];
+const TYPE_LABEL: Record<TxType, string> = {
   one_off: "One-off",
   installment: "Installment",
   subscription: "Subscription",
@@ -26,7 +26,7 @@ interface Row {
   last4: string | null;
   date: string | null;
   description: string;
-  type: ParsedType;
+  type: TxType;
   installmentCurrent: number | null;
   installmentTotal: number | null;
   amount: number;
@@ -34,10 +34,16 @@ interface Row {
 }
 
 export function ImportWizard({
+  cardId,
+  cardName,
+  bank,
   categories,
   defaultYear,
   defaultMonth,
 }: {
+  cardId: string;
+  cardName: string;
+  bank: string;
   categories: string[];
   defaultYear: number;
   defaultMonth: number;
@@ -57,10 +63,10 @@ export function ImportWizard({
     setBusy(true);
     setError(null);
     try {
-      const { extractFatura } = await import("@/lib/card/pdfExtract");
-      const bill: ParsedBill = await extractFatura(file);
+      const { extractBill } = await import("@/lib/card/pdfExtract");
+      const bill: ParsedBill = await extractBill(file, bank);
       if (bill.transactions.length === 0) {
-        setError("No transactions found. Is this a Santander Unique bill PDF with a text layer?");
+        setError("No transactions found. Is this a bill PDF with a text layer?");
         setBusy(false);
         return;
       }
@@ -84,7 +90,7 @@ export function ImportWizard({
       setRows(
         bill.transactions.map((t) => ({
           include: t.type !== "payment", // exclude the bill payment by default
-          cardholder: t.cardholder,
+          cardholder: t.cardholder ?? "",
           last4: t.cardholderLast4,
           date: t.date,
           description: t.description,
@@ -145,6 +151,7 @@ export function ImportWizard({
     if (!rows) return;
     setConfirming(false);
     const payload = {
+      cardId,
       year,
       month,
       statementTotal,
@@ -162,7 +169,7 @@ export function ImportWizard({
     startTransition(async () => {
       try {
         await importCardTransactions(payload);
-        router.push(`/card?year=${year}&month=${month}`);
+        router.push(`/card?card=${cardId}&year=${year}&month=${month}`);
         router.refresh();
       } catch (e) {
         setError(e instanceof Error ? e.message : "Import failed.");
@@ -173,17 +180,19 @@ export function ImportWizard({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <Link href="/card" className="rounded-md p-1.5 hover:bg-surface-hover">
+        <Link href={`/card?card=${cardId}`} className="rounded-md p-1.5 hover:bg-surface-hover">
           <ArrowLeft size={18} />
         </Link>
-        <h1 className="text-xl font-semibold tracking-tight">Import bill (PDF)</h1>
+        <h1 className="text-xl font-semibold tracking-tight">
+          Import bill — <span className="text-accent">{cardName}</span>
+        </h1>
       </div>
 
       {!rows && (
         <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line py-16 text-center hover:bg-elevated  dark:hover:bg-accent">
           {busy ? <Loader2 className="animate-spin" /> : <Upload />}
           <span className="text-sm font-medium">
-            {busy ? "Reading PDF…" : "Choose your Santander bill PDF"}
+            {busy ? "Reading PDF…" : `Choose the ${cardName} bill PDF`}
           </span>
           <span className="max-w-sm text-xs text-muted">
             The file is parsed in your browser and never uploaded — only the
@@ -272,7 +281,7 @@ export function ImportWizard({
                     <td className="px-2 py-1">
                       <select
                         value={r.type}
-                        onChange={(e) => update(i, { type: e.target.value as ParsedType })}
+                        onChange={(e) => update(i, { type: e.target.value as TxType })}
                         className="rounded border border-line bg-surface px-1 py-0.5 text-xs  "
                       >
                         {TYPES.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
